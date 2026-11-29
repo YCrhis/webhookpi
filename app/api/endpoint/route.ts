@@ -2,6 +2,7 @@ import { generateRandomText } from "@/helpers/random";
 import connectDB from "@/lib/mongodb";
 import ProjectEndpoint from "@/models/Project";
 import { ProjectRegister } from "@/types/Project";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
       name: name.trim(),
       idUser,
       isActive,
-      endpointId: randomID
+      endpointId: randomID,
     });
 
     return NextResponse.json(
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
       { status: 201 },
     );
   } catch (error) {
-    console.log(error, ' rreoroero')
+    console.log(error, " rreoroero");
     return NextResponse.json(
       {
         success: false,
@@ -71,4 +72,26 @@ export async function POST(req: Request) {
       { status: 500 },
     );
   }
+}
+
+export async function GET() {
+    const cookieStore = await cookies();
+
+    const token = cookieStore.get("auth_token")?.value;
+    
+    console.log(token, ' token')
+
+    if (!token) {
+        return NextResponse.json(
+            { message: "Unauthorized" },
+            { status: 401 }
+        );
+    }
+
+
+    // Verify your JWT here
+
+    return NextResponse.json({
+        message: "Authenticated"
+    });
 }

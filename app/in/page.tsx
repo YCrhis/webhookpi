@@ -2,13 +2,14 @@
 
 import UIButton from "@/components/UI/UIButton";
 import UIInput from "@/components/UI/UIInput";
+import { GetCall } from "@/helpers/GetCall";
 import { onChangeHandler } from "@/helpers/handlers";
 import { PostCall } from "@/helpers/PostCall";
 import { generateRandomText } from "@/helpers/random";
 import { useAppStore } from "@/providers/AppProvider";
 import { useUserStore } from "@/providers/UserProvider";
 import { ProjectRegister } from "@/types/Project";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function InPage() {
   const { email, _id } = useUserStore((state) => state);
@@ -33,6 +34,16 @@ export default function InPage() {
     const response = await PostCall({url: "/endpoint", method: "POST", data: dataSend});
     console.log(response)
   };
+
+  const loadPrevAPIS = async() => {
+    const response = await GetCall({url: "/endpoint", auth: true});
+    console.log(response, ' res')
+  }
+
+  useEffect(()=>{
+    loadPrevAPIS()
+  },[])
+
 
   return (
     <main className="flex gap-4">
