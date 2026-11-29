@@ -13,6 +13,7 @@ export type UserStore = UserI & UserActions
 export const defaultInitState: UserI = {
   email: '',
   name: '',
+  _id: '',
   isActive: false
 }
 
@@ -27,7 +28,8 @@ export const createUserStore = (
         login: (user) => set(() => ({
           name: user.name,
           email: user.email,
-          isActive: user.isActive
+          isActive: user.isActive,
+          _id: user._id,
         })),
 
         logout: () => set(() => ({

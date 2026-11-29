@@ -52,6 +52,7 @@ export async function POST(req: Request, res: Response) {
         message: "Inicio de sesión exitoso.",
         token: tokenGenerate,
         data: {
+          _id: userExist._id,
           name: userExist.name,
           email: userExist.email,
         },
