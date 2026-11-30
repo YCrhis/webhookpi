@@ -4,38 +4,46 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Webhook, ArrowRight, Sparkles } from "lucide-react";
 import PixelPet from "@/components/molecules/AppPet";
+import { useUserStore } from "@/providers/UserProvider";
+import { ProjectRegister } from "@/types/Project";
+import { PostCall } from "@/helpers/PostCall";
+import { onChangeHandler } from "@/helpers/handlers";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { _id } = useUserStore((state) => state);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [endpointName, setEndpointName] = useState("");
+  const [form, setForm] = useState<ProjectRegister>({
+    idUser: _id,
+    isActive: true,
+    name: "",
+  });
 
   async function handleCreateEndpoint() {
     try {
       setLoading(true);
       setError("");
 
-      const response = await fetch("/api/project-endpoint", {
+      const dataSend = {
+        name: form.name,
+        idUser: form.idUser,
+        isActive: form.isActive,
+      };
+
+      const response = await PostCall({
+        url: "/endpoint",
         method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: "My first endpoint",
-        }),
+        data: dataSend,
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Could not create endpoint");
+      if (!response.success) {
+        throw new Error(response.message || "Could not create endpoint");
       }
 
-      const endpointId = data.endpoint?._id ?? data._id;
+      const endpointId = response.endpoint?._id ?? response._id;
 
       if (!endpointId) {
         throw new Error("Endpoint created, but its ID was not returned");
@@ -98,7 +106,7 @@ export default function DashboardPage() {
             <br />
             Your tiny companion is ready to help!
           </p>
-          
+
           {/* CTA */}
           <div className="mt-9 flex flex-col items-center gap-4">
             {!showCreateForm ? (
@@ -108,25 +116,12 @@ export default function DashboardPage() {
                   setShowCreateForm(true);
                   setError("");
                 }}
-                className="group inline-flex min-h-14 items-center
-        justify-center gap-3 rounded-xl
-        border-2 border-(--primary)
-        bg-(--primary) px-7
-        text-sm font-black
-        text-(--primary-foreground)
-        shadow-[4px_4px_0_var(--primary-soft)]
-        transition-all
-        hover:-translate-y-0.5
-        hover:bg-(--primary-hover)
-        active:translate-y-0
-        active:shadow-none"
-              >
+                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border-2 border-primary bg-primary px-7 text-sm font-black text-primary-foreground shadow-[4px_4px_0_var(--primary-soft)] transition-all hover:-translate-y-0.5  hover:bg-primary-hover active:translate-y-0 active:shadow-none">
                 <Webhook size={20} />
                 Create my first endpoint
                 <ArrowRight
                   size={18}
-                  className="transition-transform
-          group-hover:translate-x-1"
+                  className="transition-transform group-hover:translate-x-1"
                 />
               </button>
             ) : (
@@ -135,36 +130,27 @@ export default function DashboardPage() {
                   event.preventDefault();
                   handleCreateEndpoint();
                 }}
-                className="w-full max-w-md animate-in fade-in
-        slide-in-from-bottom-2 duration-300"
+                className="w-full max-w-md animate-in fade-in slide-in-from-bottom-2 duration-300"
               >
                 <div
-                  className="rounded-2xl border-2
-        border-(--border-strong)
-        bg-(--surface) p-5
-        shadow-[4px_4px_0_var(--primary-soft)]"
+                  className="rounded-2xl border-2 border-border-strong bg-surface p-5 shadow-[4px_4px_0_var(--primary-soft)]"
                 >
                   {/* Form header */}
                   <div className="mb-4 flex items-center gap-3">
                     <div
-                      className="flex h-10 w-10 items-center
-            justify-center rounded-xl
-            border border-(--border)
-            bg-(--primary-soft)
-            text-(--primary)"
+                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-primary-soft text-primary"
                     >
                       <Webhook size={20} />
                     </div>
 
                     <div className="text-left">
                       <h2
-                        className="text-sm font-black
-              text-(--foreground)"
+                        className="text-sm font-black text-foreground"
                       >
                         Create your endpoint
                       </h2>
 
-                      <p className="mt-1 text-xs text-(--muted)">
+                      <p className="mt-1 text-xs text-muted">
                         Give your little webhook a name!
                       </p>
                     </div>
@@ -173,8 +159,7 @@ export default function DashboardPage() {
                   {/* Name input */}
                   <label
                     htmlFor="endpointName"
-                    className="mb-2 block text-left
-            text-xs font-bold text-(--muted)"
+                    className="mb-2 block text-left text-xs font-bold text-muted"
                   >
                     Endpoint name
                   </label>
@@ -182,30 +167,21 @@ export default function DashboardPage() {
                   <input
                     id="endpointName"
                     type="text"
-                    value={endpointName}
-                    onChange={(event) => {
-                      setEndpointName(event.target.value);
-                      setError("");
-                    }}
+                    value={form.name}
+                    onChange={(e) =>
+                      onChangeHandler({ e, setState: setForm, state: form })
+                    }
                     placeholder="e.g. My payment webhook"
                     maxLength={80}
                     autoFocus
                     required
                     disabled={loading}
-                    className="h-12 w-full rounded-xl
-            border-2 border-(--border)
-            bg-(--background) px-4
-            text-sm text-(--foreground)
-            placeholder:text-(--muted-foreground)
-            outline-none transition-colors
-            focus:border-(--primary)
-            disabled:opacity-60"
+                    className="h-12 w-full rounded-xl border-2 border-border bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary disabled:opacity-60"
                   />
 
                   {error && (
                     <p
-                      className="mt-2 text-left text-xs
-            font-medium text-(--error)"
+                      className="mt-2 text-left text-xs font-medium text-error"
                     >
                       {error}
                     </p>
@@ -218,37 +194,18 @@ export default function DashboardPage() {
                       disabled={loading}
                       onClick={() => {
                         setShowCreateForm(false);
-                        setEndpointName("");
+                        setForm((prev)=>({...prev, name: ""}));
                         setError("");
                       }}
-                      className="h-11 flex-1 rounded-xl
-              border-2 border-(--border)
-              bg-(--surface-elevated)
-              text-xs font-bold
-              text-(--muted)
-              transition-colors
-              hover:border-(--border-strong)
-              hover:text-(--foreground)
-              disabled:opacity-60"
+                      className="h-11 flex-1 rounded-xl border-2 border-border bg-surface-elevated text-xs font-bold text-muted transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-60"
                     >
                       Cancel
                     </button>
 
                     <button
                       type="submit"
-                      disabled={loading || !endpointName.trim()}
-                      className="h-11 flex-1 rounded-xl
-              border-2 border-(--primary)
-              bg-(--primary)
-              text-xs font-black
-              text-(--primary-foreground)
-              shadow-[3px_3px_0_var(--primary-soft)]
-              transition-all
-              hover:bg-(--primary-hover)
-              active:translate-y-0.5
-              active:shadow-none
-              disabled:cursor-not-allowed
-              disabled:opacity-50"
+                      disabled={loading || !form.name.trim()}
+                      className="h-11 flex-1 rounded-xl border-2 border-primary bg-primary text-xs font-black text-primary-foreground shadow-[3px_3px_0_var(--primary-soft)] transition-all hover:bg-primary-hover active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {loading ? "Creating..." : "Create endpoint"}
                     </button>
