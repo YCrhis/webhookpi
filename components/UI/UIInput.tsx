@@ -111,7 +111,7 @@ export default function UIInput({
       {label && (
         <label
           htmlFor={inputId}
-          className={`text-sm font-medium text-foreground ${labelClassName}`}
+          className={`text-sm text-left font-medium text-foreground ${labelClassName}`}
         >
           {label}
 

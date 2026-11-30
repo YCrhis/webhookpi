@@ -8,6 +8,7 @@ import { useUserStore } from "@/providers/UserProvider";
 import { ProjectRegister } from "@/types/Project";
 import { PostCall } from "@/helpers/PostCall";
 import { onChangeHandler } from "@/helpers/handlers";
+import UIInput from "@/components/UI/UIInput";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -157,26 +158,17 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Name input */}
-                  <label
-                    htmlFor="endpointName"
-                    className="mb-2 block text-left text-xs font-bold text-muted"
-                  >
-                    Endpoint name
-                  </label>
 
-                  <input
-                    id="endpointName"
-                    type="text"
-                    value={form.name}
+                  <UIInput
+                    label="Endpoint name"
+                    name="name"
+                    autoFocus
                     onChange={(e) =>
                       onChangeHandler({ e, setState: setForm, state: form })
                     }
                     placeholder="e.g. My payment webhook"
-                    maxLength={80}
-                    autoFocus
-                    required
+                    value={form.name}
                     disabled={loading}
-                    className="h-12 w-full rounded-xl border-2 border-border bg-background px-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-primary disabled:opacity-60"
                   />
 
                   {error && (
