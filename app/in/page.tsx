@@ -3,71 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Webhook, ArrowRight, Sparkles } from "lucide-react";
-
-function PixelPet() {
-  return (
-    <svg
-      viewBox="0 0 160 160"
-      className="h-40 w-40 sm:h-48 sm:w-48"
-      shapeRendering="crispEdges"
-      fill="none"
-      aria-label="Cute pixel webhook mascot"
-      role="img"
-    >
-      {/* Shadow */}
-      <rect x="40" y="132" width="80" height="8" fill="#3A2417" />
-      <rect x="32" y="124" width="96" height="8" fill="#3A2417" />
-
-      {/* Antenna */}
-      <rect x="76" y="20" width="8" height="16" fill="#F28B36" />
-      <rect x="68" y="12" width="24" height="8" fill="#F28B36" />
-      <rect x="72" y="4" width="16" height="8" fill="#FF9D4D" />
-
-      {/* Body */}
-      <rect x="40" y="36" width="80" height="8" fill="#F28B36" />
-      <rect x="32" y="44" width="96" height="64" fill="#F28B36" />
-      <rect x="40" y="108" width="80" height="8" fill="#F28B36" />
-      <rect x="48" y="116" width="64" height="8" fill="#F28B36" />
-
-      {/* Ears */}
-      <rect x="20" y="52" width="12" height="24" fill="#F28B36" />
-      <rect x="128" y="52" width="12" height="24" fill="#F28B36" />
-
-      {/* Face */}
-      <rect x="48" y="52" width="64" height="40" fill="#1B1008" />
-      <rect x="56" y="60" width="8" height="8" fill="#FFF1D9" />
-      <rect x="96" y="60" width="8" height="8" fill="#FFF1D9" />
-
-      {/* Happy mouth */}
-      <rect x="64" y="76" width="8" height="8" fill="#FFF1D9" />
-      <rect x="72" y="84" width="16" height="8" fill="#FFF1D9" />
-      <rect x="88" y="76" width="8" height="8" fill="#FFF1D9" />
-
-      {/* Cheeks */}
-      <rect x="40" y="76" width="8" height="8" fill="#FF9D4D" />
-      <rect x="112" y="76" width="8" height="8" fill="#FF9D4D" />
-
-      {/* Feet */}
-      <rect x="48" y="124" width="16" height="8" fill="#F28B36" />
-      <rect x="96" y="124" width="16" height="8" fill="#F28B36" />
-
-      {/* Pixel sparkle */}
-      <rect x="132" y="28" width="8" height="8" fill="#FF9D4D" />
-      <rect x="124" y="36" width="24" height="8" fill="#FF9D4D" />
-      <rect x="132" y="44" width="8" height="8" fill="#FF9D4D" />
-
-      {/* Tiny pixel */}
-      <rect x="16" y="100" width="8" height="8" fill="#F28B36" />
-      <rect x="24" y="108" width="8" height="8" fill="#F28B36" />
-    </svg>
-  );
-}
+import PixelPet from "@/components/molecules/AppPet";
 
 export default function DashboardPage() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [endpointName, setEndpointName] = useState("");
 
   async function handleCreateEndpoint() {
     try {
@@ -99,11 +43,7 @@ export default function DashboardPage() {
 
       router.push(`/endpoints/${endpointId}`);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong"
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -153,36 +93,168 @@ export default function DashboardPage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-muted sm:text-base">
-            Catch requests, explore their payloads, and see
-            what happens behind the scenes.
+            Catch requests, explore their payloads, and see what happens behind
+            the scenes.
             <br />
             Your tiny companion is ready to help!
           </p>
-
+          
           {/* CTA */}
-          <div className="mt-9 flex flex-col items-center gap-3">
-            <button
-              type="button"
-              onClick={handleCreateEndpoint}
-              disabled={loading}
-              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border-2 border-primary bg-primary px-7 text-sm font-black text-primary-foreground shadow-[4px_4px_0_var(--primary-soft)] transition-all hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <Webhook size={20} />
-
-              {loading ? "Creating your endpoint..." : "Create my first endpoint"}
-
-              {!loading && (
+          <div className="mt-9 flex flex-col items-center gap-4">
+            {!showCreateForm ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCreateForm(true);
+                  setError("");
+                }}
+                className="group inline-flex min-h-14 items-center
+        justify-center gap-3 rounded-xl
+        border-2 border-(--primary)
+        bg-(--primary) px-7
+        text-sm font-black
+        text-(--primary-foreground)
+        shadow-[4px_4px_0_var(--primary-soft)]
+        transition-all
+        hover:-translate-y-0.5
+        hover:bg-(--primary-hover)
+        active:translate-y-0
+        active:shadow-none"
+              >
+                <Webhook size={20} />
+                Create my first endpoint
                 <ArrowRight
                   size={18}
-                  className="transition-transform group-hover:translate-x-1"
+                  className="transition-transform
+          group-hover:translate-x-1"
                 />
-              )}
-            </button>
+              </button>
+            ) : (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  handleCreateEndpoint();
+                }}
+                className="w-full max-w-md animate-in fade-in
+        slide-in-from-bottom-2 duration-300"
+              >
+                <div
+                  className="rounded-2xl border-2
+        border-(--border-strong)
+        bg-(--surface) p-5
+        shadow-[4px_4px_0_var(--primary-soft)]"
+                >
+                  {/* Form header */}
+                  <div className="mb-4 flex items-center gap-3">
+                    <div
+                      className="flex h-10 w-10 items-center
+            justify-center rounded-xl
+            border border-(--border)
+            bg-(--primary-soft)
+            text-(--primary)"
+                    >
+                      <Webhook size={20} />
+                    </div>
 
-            {error && (
-              <p className="text-sm font-medium text-error">
-                {error}
-              </p>
+                    <div className="text-left">
+                      <h2
+                        className="text-sm font-black
+              text-(--foreground)"
+                      >
+                        Create your endpoint
+                      </h2>
+
+                      <p className="mt-1 text-xs text-(--muted)">
+                        Give your little webhook a name!
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Name input */}
+                  <label
+                    htmlFor="endpointName"
+                    className="mb-2 block text-left
+            text-xs font-bold text-(--muted)"
+                  >
+                    Endpoint name
+                  </label>
+
+                  <input
+                    id="endpointName"
+                    type="text"
+                    value={endpointName}
+                    onChange={(event) => {
+                      setEndpointName(event.target.value);
+                      setError("");
+                    }}
+                    placeholder="e.g. My payment webhook"
+                    maxLength={80}
+                    autoFocus
+                    required
+                    disabled={loading}
+                    className="h-12 w-full rounded-xl
+            border-2 border-(--border)
+            bg-(--background) px-4
+            text-sm text-(--foreground)
+            placeholder:text-(--muted-foreground)
+            outline-none transition-colors
+            focus:border-(--primary)
+            disabled:opacity-60"
+                  />
+
+                  {error && (
+                    <p
+                      className="mt-2 text-left text-xs
+            font-medium text-(--error)"
+                    >
+                      {error}
+                    </p>
+                  )}
+
+                  {/* Actions */}
+                  <div className="mt-4 flex gap-3">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setShowCreateForm(false);
+                        setEndpointName("");
+                        setError("");
+                      }}
+                      className="h-11 flex-1 rounded-xl
+              border-2 border-(--border)
+              bg-(--surface-elevated)
+              text-xs font-bold
+              text-(--muted)
+              transition-colors
+              hover:border-(--border-strong)
+              hover:text-(--foreground)
+              disabled:opacity-60"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={loading || !endpointName.trim()}
+                      className="h-11 flex-1 rounded-xl
+              border-2 border-(--primary)
+              bg-(--primary)
+              text-xs font-black
+              text-(--primary-foreground)
+              shadow-[3px_3px_0_var(--primary-soft)]
+              transition-all
+              hover:bg-(--primary-hover)
+              active:translate-y-0.5
+              active:shadow-none
+              disabled:cursor-not-allowed
+              disabled:opacity-50"
+                    >
+                      {loading ? "Creating..." : "Create endpoint"}
+                    </button>
+                  </div>
+                </div>
+              </form>
             )}
           </div>
 
@@ -199,9 +271,8 @@ export default function DashboardPage() {
                 </h2>
 
                 <p className="mt-2 text-xs leading-6 text-muted">
-                  Create a unique URL, send a request from
-                  your app or service, and watch your
-                  webhook come to life.
+                  Create a unique URL, send a request from your app or service,
+                  and watch your webhook come to life.
                 </p>
               </div>
             </div>
