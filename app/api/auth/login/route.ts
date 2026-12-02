@@ -34,7 +34,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const tokenGenerate = generateToken({email: userExist.email, userId: userExist._id});
+    const tokenGenerate = generateToken({
+      email: userExist.email,
+      userId: userExist._id,
+    });
 
     const cookieStore = await cookies();
 
@@ -60,13 +63,14 @@ export async function POST(req: Request) {
       { status: 200 },
     );
   } catch (error) {
-    console.log(error, ' error')
+    console.error("Login API error:", error);
+
     return NextResponse.json(
       {
-        success: true,
-        message: error,
+        success: false,
+        message: "Internal server error.",
       },
-      { status: 405 },
+      { status: 500 },
     );
   }
 }
