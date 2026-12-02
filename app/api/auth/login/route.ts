@@ -67,6 +67,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       {
+        error: error,
         success: false,
         message: "Internal server error.",
       },
