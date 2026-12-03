@@ -6,7 +6,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { CallsEndpoint } from "@/models/CallsEndpoint";
 
 type RouteContext = {
-  params: Promise<{ endpointId: string }>;
+  params: Promise<{ id: string }>;
 };
 
 export async function POST(
@@ -18,11 +18,11 @@ export async function POST(
   try {
     await connectDB();
 
-    const { endpointId } = await params;
+    const { id } = await params;
 
     // 1. Find the endpoint
     const endpoint = await Project.findOne({
-      endpointId,
+      id,
       isActive: true,
     });
 
@@ -39,7 +39,7 @@ export async function POST(
     // 3. Validate GitHub signature
     const signature = req.headers.get("x-hub-signature-256");
 
-    if (!endpoint.endpointId || !signature) {
+    if (!endpoint.id || !signature) {
       return NextResponse.json(
         { message: "Missing webhook secret or signature" },
         { status: 401 }
@@ -48,7 +48,7 @@ export async function POST(
 
     const expectedSignature =
       "sha256=" +
-      createHmac("sha256", endpoint.endpointId)
+      createHmac("sha256", endpoint.id)
         .update(rawBody)
         .digest("hex");
 
