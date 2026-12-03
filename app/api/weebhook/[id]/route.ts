@@ -1,13 +1,24 @@
 import { NextResponse } from "next/server";
 
-interface Params{
-    id:Promise<{id:string}>;
+interface Params {
+  params: Promise<{ id: string }>;
 }
 
-export async function POST(req:Request, params: Params){
-    try{
-        return NextResponse.json({success: true})
-    }catch(error){
-        console.log(error)
-    }
+export async function POST(req: Request, { params }: Params) {
+  try {
+    const { id } = await params;
+
+    return NextResponse.json({
+      success: true,
+      id,
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 }
+    );
+  }
 }
