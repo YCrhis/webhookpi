@@ -1,4 +1,5 @@
 import { generateRandomText } from "@/helpers/random";
+import { verifyToken } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import ProjectEndpoint from "@/models/Project";
 import { ProjectRegister } from "@/types/Project";
@@ -78,8 +79,10 @@ export async function GET() {
     const cookieStore = await cookies();
 
     const token = cookieStore.get("auth_token")?.value;
+
+    const payload = await verifyToken(token!);
     
-    console.log(token, ' token')
+    console.log(payload, ' payload')
 
     if (!token) {
         return NextResponse.json(
