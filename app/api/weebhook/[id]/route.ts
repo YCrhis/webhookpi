@@ -29,7 +29,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    console.log(endpoint, 'endpoint')
+    console.log(endpoint, "endpoint");
 
     const rawBody = await req.text();
 
@@ -53,22 +53,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const received = Buffer.from(signature, "utf8");
     const expected = Buffer.from(expectedSignature, "utf8");
 
-    console.log("Signature diagnostics:", {
-  secretLength: secret.length,
-  signatureLength: signature.length,
-  expectedLength: expectedSignature.length,
-  signaturePrefix: signature.slice(0, 7),
-  expectedPrefix: expectedSignature.slice(0, 7),
-  bodyLength: rawBody.length,
-  secretHasWhitespace: secret !== secret.trim(),
-  signatureMatches: signature.trim() === expectedSignature,
-});
 
     const isValid =
       received.length === expected.length &&
       timingSafeEqual(received, expected);
 
-    console.log("Signature valid:", isValid);
 
     if (!isValid) {
       return NextResponse.json(
