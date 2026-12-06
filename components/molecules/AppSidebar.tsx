@@ -17,22 +17,22 @@ import {
 const navigation = [
   {
     label: "Home",
-    href: "/dashboard",
+    href: "/in/dashboard",
     icon: LayoutDashboard,
   },
   {
     label: "My endpoints",
-    href: "/endpoints",
+    href: "/in/endpoints",
     icon: Webhook,
   },
   {
     label: "Request history",
-    href: "/history",
+    href: "/in/history",
     icon: History,
   },
   {
     label: "Settings",
-    href: "/settings",
+    href: "/in/settings",
     icon: Settings,
   },
 ];

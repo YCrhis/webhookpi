@@ -3,24 +3,27 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Folder } from "lucide-react";
-
-export type Project = {
-  _id: string;
-  name: string;
-};
+import { ProjectI } from "@/types/Project";
 
 type ProjectSidebarProps = {
-  projects: Project[];
+  projects: ProjectI[];
   selectedProjectId: string | null;
-  onSelectProject: (projectId: string) => void;
+  loadApiCalls: (projectId: string) => void;
+  setSelectedProjectId: (id:string)=> void;
 };
 
 export default function ProjectSidebar({
   projects,
   selectedProjectId,
-  onSelectProject,
+  loadApiCalls,
+  setSelectedProjectId
 }: ProjectSidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+
+  const selectProject = ({endpointId, _id}: {endpointId: string, _id: string}) => {
+    setSelectedProjectId(_id)
+    loadApiCalls(_id)
+  };
 
   return (
     <aside
@@ -63,9 +66,9 @@ export default function ProjectSidebar({
 
           return (
             <button
-              key={project._id}
+              key={project.endpointId}
               type="button"
-              onClick={() => onSelectProject(project._id)}
+              onClick={() => selectProject({_id: project._id, endpointId: project.endpointId})}
               title={!isExpanded ? project.name : undefined}
               className={`group flex min-h-11 items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition-all
                 ${

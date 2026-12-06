@@ -3,19 +3,26 @@
 import EndpointRequests from "@/components/molecules/EndpointRequests";
 import ProjectSidebar from "@/components/molecules/ProjectSidebar";
 import { GetCall } from "@/helpers/GetCall";
+import { PostCall } from "@/helpers/PostCall";
 import { ProjectI } from "@/types/Project";
 import { useEffect, useState } from "react";
 
 
 export default function EndpointPage() {
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>("");
 
+  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [projecs, setProjecs] = useState<ProjectI[]>([]);
+  const [apiCalls, setApiCalls] = useState([]);
 
   const loadProjects = async () => {
     const data = await GetCall({ url: "/endpoint", auth: true });
     setProjecs(data.data)
   };
+
+  const loadApiCalls = async(project: string) => {
+    const data = await GetCall({ url: "/weebhook/" + project});
+    console.log(data)
+  }
 
   useEffect(() => {
     loadProjects();
@@ -26,30 +33,27 @@ export default function EndpointPage() {
       <ProjectSidebar
         projects={projecs}
         selectedProjectId={selectedProjectId}
-        onSelectProject={setSelectedProjectId}
+        loadApiCalls={loadApiCalls}
+        setSelectedProjectId={setSelectedProjectId}
       />
       {/* Left panel */}
-      <EndpointRequests />
+      <EndpointRequests selectedProjectId={selectedProjectId}/>
 
       {/* Right panel - Request inspector */}
       <main
-        className="min-w-0 flex-1 rounded-2xl
-        border-2 border-(--border)
-        bg-(--surface) p-6"
+        className="min-w-0 flex-1 rounded-2xl border-2 border-border bg-surface p-6"
       >
         <div
-          className="flex h-full min-h-[400px]
-          flex-col items-center justify-center
-          text-center"
+          className="flex h-full min-h-100 flex-col items-center justify-center text-center"
         >
           <p
             className="text-lg font-black
-            text-(--foreground)"
+            text-foreground"
           >
             Select a request
           </p>
 
-          <p className="mt-2 text-sm text-(--muted)">
+          <p className="mt-2 text-sm text-muted">
             Choose a request from the list to inspect its details.
           </p>
         </div>

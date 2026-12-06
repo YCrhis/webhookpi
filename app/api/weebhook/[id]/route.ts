@@ -3,6 +3,9 @@ import Project from "@/models/Project";
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { CallsEndpoint } from "@/models/CallsEndpoint";
+import ProjectEndpoint from "@/models/Project";
+import { verifyToken } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -29,8 +32,6 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    console.log(endpoint, "endpoint");
-
     const rawBody = await req.text();
 
     const signature = req.headers.get("x-hub-signature-256");
@@ -42,8 +43,6 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    const secret = endpoint.webhookSecret;
-
     const expectedSignature =
       "sha256=" +
       createHmac("sha256", endpoint.webhookSecret)
@@ -53,11 +52,9 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const received = Buffer.from(signature, "utf8");
     const expected = Buffer.from(expectedSignature, "utf8");
 
-
     const isValid =
       received.length === expected.length &&
       timingSafeEqual(received, expected);
-
 
     if (!isValid) {
       return NextResponse.json(
@@ -104,6 +101,48 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     });
   } catch (error) {
     console.error("Webhook receiver error:", error);
+
+    return NextResponse.json(
+      { message: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function GET(req: Request, { params }: RouteContext) {
+  try {
+    const { id } = await params;
+
+    await connectDB();
+
+    const cookieStore = await cookies();
+
+    const token = cookieStore.get("auth_token")?.value;
+    const payload = await verifyToken(token!);
+
+    // 3. Find endpoint belonging to authenticated user
+    const endpoint = await ProjectEndpoint.findOne({
+      _id: id,
+      idUser: payload?.userId,
+    });
+
+    if (!endpoint) {
+      return NextResponse.json(
+        { message: "Endpoint not found" },
+        { status: 404 },
+      );
+    }
+    
+    const listR = await CallsEndpoint.find({
+      idProjectEndpoint: endpoint._id,
+    }).sort({ createdAt: -1 });
+
+    return NextResponse.json({
+      message: "Calls retrieved successfully",
+      data: listR,
+    });
+  } catch (error) {
+    console.error("Get endpoint calls error:", error);
 
     return NextResponse.json(
       { message: "Internal server error" },
