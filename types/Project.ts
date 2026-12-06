@@ -2,6 +2,7 @@ export interface ProjectRegister{
     name: string;
     idUser: string;
     isActive: boolean;
+    webhookSecret?: string;
 }
 
 export interface ProjectI {

@@ -23,6 +23,12 @@ const ProjectEndpointSchema = new mongoose.Schema(
     endpointId: {
       type: String,
       required: [true, "The id is required"],
+      unique: true,
+    },
+    webhookSecret: {
+      type: String,
+      required: [true, "The webhook secret is required"],
+      select: false,
     },
   },
   {
@@ -30,14 +36,8 @@ const ProjectEndpointSchema = new mongoose.Schema(
   },
 );
 
-ProjectEndpointSchema.index(
-  { email: 1 },
-  {
-    unique: true,
-    partialFilterExpression: { email: { $type: "string" } },
-  },
-);
+const ProjectEndpoint =
+  mongoose.models.ProjectEndpoint ||
+  mongoose.model("ProjectEndpoint", ProjectEndpointSchema);
 
-const ProjectEndpoint = mongoose.models.ProjectEndpoint || mongoose.model("ProjectEndpoint", ProjectEndpointSchema);
-
-export default ProjectEndpoint ;
+export default ProjectEndpoint;

@@ -3,6 +3,7 @@ import { verifyToken } from "@/lib/auth";
 import connectDB from "@/lib/mongodb";
 import ProjectEndpoint from "@/models/Project";
 import { ProjectRegister } from "@/types/Project";
+import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -48,11 +49,14 @@ export async function POST(req: Request) {
 
     const randomID = generateRandomText();
 
+    const webhookSecret = randomBytes(32).toString("hex");
+
     const project = await ProjectEndpoint.create({
       name: name.trim(),
       idUser,
       isActive,
       endpointId: randomID,
+      webhookSecret,
     });
 
     return NextResponse.json(
@@ -64,7 +68,6 @@ export async function POST(req: Request) {
       { status: 201 },
     );
   } catch (error) {
-    console.log(error, " rreoroero");
     return NextResponse.json(
       {
         success: false,

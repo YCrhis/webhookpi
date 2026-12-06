@@ -9,10 +9,13 @@ import { ProjectRegister } from "@/types/Project";
 import { PostCall } from "@/helpers/PostCall";
 import { onChangeHandler } from "@/helpers/handlers";
 import UIInput from "@/components/UI/UIInput";
+import { randomBytes } from "crypto";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { _id } = useUserStore((state) => state);
+
+  console.log(_id)
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -28,10 +31,13 @@ export default function DashboardPage() {
       setLoading(true);
       setError("");
 
+      const webhookSecret = randomBytes(32).toString("hex");
+
       const dataSend = {
         name: form.name,
-        idUser: form.idUser,
+        idUser: _id,
         isActive: form.isActive,
+        webhookSecret: webhookSecret
       };
 
       const response = await PostCall({

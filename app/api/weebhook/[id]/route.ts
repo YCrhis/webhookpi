@@ -1,4 +1,3 @@
-
 import connectDB from "@/lib/mongodb";
 import Project from "@/models/Project";
 import { NextRequest, NextResponse } from "next/server";
@@ -9,10 +8,7 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-export async function POST(
-  req: NextRequest,
-  { params }: RouteContext
-) {
+export async function POST(req: NextRequest, { params }: RouteContext) {
   const startTime = Date.now();
 
   try {
@@ -29,41 +25,48 @@ export async function POST(
     if (!endpoint) {
       return NextResponse.json(
         { message: "Endpoint not found or inactive" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     // 2. Read the original request body
     const rawBody = await req.text();
 
-    // 3. Validate GitHub signature
     const signature = req.headers.get("x-hub-signature-256");
 
-    if (!endpoint.endpointId || !signature) {
+    if (!endpoint.webhookSecret) {
       return NextResponse.json(
-        { message: "Missing webhook secret or signature" },
-        { status: 401 }
+        { message: "Webhook secret is not configured" },
+        { status: 500 },
+      );
+    }
+
+    if (!signature) {
+      return NextResponse.json(
+        { message: "GitHub signature header is missing" },
+        { status: 401 },
       );
     }
 
     const expectedSignature =
       "sha256=" +
-      createHmac("sha256", endpoint.endpointId)
+      createHmac("sha256", endpoint.webhookSecret)
         .update(rawBody)
         .digest("hex");
 
-    const received = Buffer.from(signature);
-    const expected = Buffer.from(expectedSignature);
+    const received = Buffer.from(signature, "utf8");
+    const expected = Buffer.from(expectedSignature, "utf8");
 
     if (
       received.length !== expected.length ||
       !timingSafeEqual(received, expected)
     ) {
       return NextResponse.json(
-        { message: "Invalid signature" },
-        { status: 401 }
+        { message: "Invalid webhook signature" },
+        { status: 401 },
       );
     }
+
 
     // 4. Parse the body
     let body: unknown = rawBody;
@@ -80,9 +83,7 @@ export async function POST(
     // Avoid storing the signature itself
     delete headers["x-hub-signature-256"];
 
-    const query = Object.fromEntries(
-      req.nextUrl.searchParams.entries()
-    );
+    const query = Object.fromEntries(req.nextUrl.searchParams.entries());
 
     // 6. Save the request
     const newCall = await CallsEndpoint.create({
@@ -108,7 +109,7 @@ export async function POST(
 
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
