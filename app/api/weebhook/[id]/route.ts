@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const endpoint = await Project.findOne({
       endpointId: id,
       isActive: true,
-    }).select("+webhookSecret");;
+    }).select("+webhookSecret");
 
     if (!endpoint) {
       return NextResponse.json(
@@ -29,22 +29,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       );
     }
 
-    // 2. Read the original request body
+    console.log(endpoint, 'endpoint')
+
     const rawBody = await req.text();
 
     const signature = req.headers.get("x-hub-signature-256");
-
-    console.log(
-  "Incoming headers:",
-  Array.from(req.headers.keys())
-);
-
-    if (!endpoint.webhookSecret) {
-      return NextResponse.json(
-        { message: "Webhook secret is not configured" },
-        { status: 500 },
-      );
-    }
 
     if (!signature) {
       return NextResponse.json(
@@ -52,6 +41,8 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
         { status: 401 },
       );
     }
+
+    const secret = endpoint.webhookSecret;
 
     const expectedSignature =
       "sha256=" +
@@ -62,16 +53,29 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const received = Buffer.from(signature, "utf8");
     const expected = Buffer.from(expectedSignature, "utf8");
 
-    if (
-      received.length !== expected.length ||
-      !timingSafeEqual(received, expected)
-    ) {
+    console.log("Signature diagnostics:", {
+  secretLength: secret.length,
+  signatureLength: signature.length,
+  expectedLength: expectedSignature.length,
+  signaturePrefix: signature.slice(0, 7),
+  expectedPrefix: expectedSignature.slice(0, 7),
+  bodyLength: rawBody.length,
+  secretHasWhitespace: secret !== secret.trim(),
+  signatureMatches: signature.trim() === expectedSignature,
+});
+
+    const isValid =
+      received.length === expected.length &&
+      timingSafeEqual(received, expected);
+
+    console.log("Signature valid:", isValid);
+
+    if (!isValid) {
       return NextResponse.json(
-        { message: "Invalid webhook signature" },
+        { message: "Invalid signature" },
         { status: 401 },
       );
     }
-
 
     // 4. Parse the body
     let body: unknown = rawBody;
