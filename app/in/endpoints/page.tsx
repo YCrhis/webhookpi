@@ -1,6 +1,22 @@
+'use client'
+
 import EndpointRequests from "@/components/molecules/EndpointRequests";
+import { GetCall } from "@/helpers/GetCall";
+import { useEffect, useState } from "react";
 
 export default function EndpointPage() {
+
+  const [projecs, setProjecs] = useState([]);
+
+  const loadProjects = async() => {
+    const data = await GetCall({url: "/endpoint", auth: true})
+    console.log(data)
+  }
+
+  useEffect(()=>{
+    loadProjects();
+  },[])
+
   return (
     <div className="flex min-h-screen gap-5 p-6">
       {/* Left panel */}

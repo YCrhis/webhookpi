@@ -79,10 +79,9 @@ export async function GET() {
     const cookieStore = await cookies();
 
     const token = cookieStore.get("auth_token")?.value;
-
     const payload = await verifyToken(token!);
     
-    console.log(payload, ' payload')
+    const existProjects = await  ProjectEndpoint.find({idUser: payload?.userId})
 
     if (!token) {
         return NextResponse.json(
@@ -91,10 +90,9 @@ export async function GET() {
         );
     }
 
-
-    // Verify your JWT here
-
     return NextResponse.json({
-        message: "Authenticated"
+      sucess: true,
+      data: existProjects,
+      message: "List of projects"
     });
 }

@@ -14,7 +14,8 @@ export async function verifyToken(token: string) {
     const { payload } = await jwtVerify(token, secretKey);
 
     return payload;
-  } catch {
+  } catch(error) {
+    console.log(error, ' roerro')
     return null;
   }
 }
