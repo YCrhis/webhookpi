@@ -22,7 +22,7 @@ export async function POST(
 
     // 1. Find the endpoint
     const endpoint = await Project.findOne({
-      id,
+      endpointId: id,
       isActive: true,
     });
 

@@ -106,38 +106,38 @@ export default function EndpointRequests({
   selectedRequestId,
 }: EndpointRequestsProps) {
   return (
-    <section className="flex w-full max-w-[340px] max-h-[calc(100vh-48px)]
+    <section className="flex w-full max-w-85 max-h-[calc(100vh-48px)]
   shrink-0 flex-col overflow-hidden rounded-2xl
-  border-2 border-(--border) bg-(--surface)"
+  border-2 border-border bg-surface"
 >
       {/* Header */}
       <div className="flex items-center justify-between
-        gap-2 border-b-2 border-(--border) p-4"
+        gap-2 border-b-2 border-border p-4"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center
             justify-center rounded-xl
-            border border-(--border-strong)
-            bg-(--primary-soft) text-(--primary)"
+            border border-border-strong
+            bg-primary-soft text-primary"
           >
             <Webhook size={19} />
           </div>
 
           <div>
             <h2 className="text-sm font-black
-              text-(--foreground)">
+              text-foreground">
               Incoming requests
             </h2>
-            <p className="mt-1 text-xs text-(--muted)">
+            <p className="mt-1 text-xs text-muted">
               Your webhook activity
             </p>
           </div>
         </div>
 
         <span className="rounded-lg border-2
-          border-(--primary) bg-(--primary-soft)
+          border-primary bg-primary-soft
           px-2.5 py-1.5 text-xs font-black
-          text-(--primary)"
+          text-primary"
         >
           {dummyRequests.length}
         </span>
@@ -162,8 +162,8 @@ export default function EndpointRequests({
                   transition-all duration-150
                   ${
                     selected
-                      ? "border-(--primary) bg-(--primary-soft) shadow-[3px_3px_0_var(--primary)]"
-                      : "border-(--border) bg-(--surface-elevated) hover:border-(--border-strong) hover:bg-(--surface-hover)"
+                      ? "border-primary bg-primary-soft shadow-[3px_3px_0_var(--primary)]"
+                      : "border-border bg-surface-elevated hover:border-border-strong hover:bg-surface-hover"
                   }`}
               >
                 {/* Method + arrow */}
@@ -181,16 +181,16 @@ export default function EndpointRequests({
 
                   <ChevronRight
                     size={16}
-                    className="text-(--muted-foreground)
+                    className="text-muted-foreground
                       transition-transform
                       group-hover:translate-x-1
-                      group-hover:text-(--primary)"
+                      group-hover:text-primary"
                   />
                 </div>
 
                 {/* URL */}
                 <p className="mt-3 truncate text-xs
-                  font-bold text-(--foreground)"
+                  font-bold text-foreground"
                   title={request.url}
                 >
                   {request.url}
@@ -198,7 +198,7 @@ export default function EndpointRequests({
 
                 {/* Date */}
                 <p className="mt-2 text-[11px]
-                  text-(--muted)"
+                  text-muted"
                 >
                   {formatDate(request.createdAt)}
                 </p>
@@ -211,19 +211,19 @@ export default function EndpointRequests({
           >
             <div className="flex h-12 w-12 items-center
               justify-center rounded-xl
-              bg-(--surface-elevated)
-              text-(--muted)"
+              bg-surface-elevated
+              text-muted"
             >
               <Inbox size={24} />
             </div>
 
             <p className="text-sm font-bold
-              text-(--foreground)">
+              text-foreground">
               No requests yet!
             </p>
 
-            <p className="max-w-[200px] text-xs
-              leading-5 text-(--muted)">
+            <p className="max-w-50 text-xs
+              leading-5 text-muted">
               Waiting for your first webhook request.
             </p>
           </div>
