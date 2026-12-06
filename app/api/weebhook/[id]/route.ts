@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const endpoint = await Project.findOne({
       endpointId: id,
       isActive: true,
-    });
+    }).select("+webhookSecret");;
 
     if (!endpoint) {
       return NextResponse.json(
@@ -33,6 +33,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const rawBody = await req.text();
 
     const signature = req.headers.get("x-hub-signature-256");
+
+    console.log(
+  "Incoming headers:",
+  Array.from(req.headers.keys())
+);
 
     if (!endpoint.webhookSecret) {
       return NextResponse.json(
