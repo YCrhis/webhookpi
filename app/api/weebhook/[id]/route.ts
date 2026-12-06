@@ -39,7 +39,7 @@ export async function POST(
     // 3. Validate GitHub signature
     const signature = req.headers.get("x-hub-signature-256");
 
-    if (!endpoint.id || !signature) {
+    if (!endpoint.endpointId || !signature) {
       return NextResponse.json(
         { message: "Missing webhook secret or signature" },
         { status: 401 }
@@ -48,7 +48,7 @@ export async function POST(
 
     const expectedSignature =
       "sha256=" +
-      createHmac("sha256", endpoint.id)
+      createHmac("sha256", endpoint.endpointId)
         .update(rawBody)
         .digest("hex");
 
