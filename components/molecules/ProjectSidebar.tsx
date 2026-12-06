@@ -24,7 +24,7 @@ export default function ProjectSidebar({
 
   return (
     <aside
-      className={`ml-3 flex h-[calc(100vh-32px)] shrink-0 flex-col rounded-2xl border-2 border-border bg-surface transition-all duration-300
+      className={`flex h-[calc(100vh-32px)] shrink-0 flex-col rounded-2xl border-2 border-border bg-surface transition-all duration-300
         ${isExpanded ? "w-55" : "w-17"}
       `}
     >
@@ -67,9 +67,7 @@ export default function ProjectSidebar({
               type="button"
               onClick={() => onSelectProject(project._id)}
               title={!isExpanded ? project.name : undefined}
-              className={`
-                group flex min-h-11 items-center gap-3 rounded-xl
-                border px-2.5 py-2 text-left transition-all
+              className={`group flex min-h-11 items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition-all
                 ${
                   isSelected
                     ? "border-primary bg-primary-soft text-primary"
@@ -80,9 +78,7 @@ export default function ProjectSidebar({
             >
               {/* Project icon */}
               <span
-                className={`
-                  flex h-8 w-8 shrink-0 items-center justify-center
-                  rounded-lg border text-sm font-bold uppercase
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-bold uppercase
                   ${
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground"

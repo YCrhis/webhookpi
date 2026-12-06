@@ -4,9 +4,14 @@ export interface ProjectRegister{
     isActive: boolean;
 }
 
-export interface ProjectI{
-    _id: string;
-    name: string;
-    idUser?: string;
-    isActive?: boolean;
+export interface ProjectI {
+  _id: string;
+  name: string;
+  idUser: string;
+  isActive: boolean;
+  projectName: string;
+  endpointId: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
 }
