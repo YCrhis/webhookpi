@@ -4,6 +4,7 @@ import EndpointRequests from "@/components/molecules/EndpointRequests";
 import ProjectSidebar from "@/components/molecules/ProjectSidebar";
 import { GetCall } from "@/helpers/GetCall";
 import { PostCall } from "@/helpers/PostCall";
+import { CallsEndpointListI } from "@/types/ApiCall";
 import { ProjectI } from "@/types/Project";
 import { useEffect, useState } from "react";
 
@@ -12,7 +13,7 @@ export default function EndpointPage() {
 
   const [selectedProjectId, setSelectedProjectId] = useState<string>("");
   const [projecs, setProjecs] = useState<ProjectI[]>([]);
-  const [apiCalls, setApiCalls] = useState([]);
+  const [apiCalls, setApiCalls] = useState<CallsEndpointListI[]>([]);
 
   const loadProjects = async () => {
     const data = await GetCall({ url: "/endpoint", auth: true });
@@ -21,7 +22,7 @@ export default function EndpointPage() {
 
   const loadApiCalls = async(project: string) => {
     const data = await GetCall({ url: "/weebhook/" + project});
-    console.log(data)
+    setApiCalls(data?.data)
   }
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export default function EndpointPage() {
         setSelectedProjectId={setSelectedProjectId}
       />
       {/* Left panel */}
-      <EndpointRequests selectedProjectId={selectedProjectId}/>
+      <EndpointRequests selectedProjectId={selectedProjectId} apiCalls={apiCalls}/>
 
       {/* Right panel - Request inspector */}
       <main

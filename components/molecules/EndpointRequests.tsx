@@ -2,73 +2,7 @@
 
 import { ChevronRight, Webhook, Inbox } from "lucide-react";
 import EmptyProjectAlert from "./EmptyProjectAlert";
-
-type HttpMethod =
-  | "GET"
-  | "POST"
-  | "PUT"
-  | "PATCH"
-  | "DELETE"
-  | "OPTIONS"
-  | "HEAD";
-
-type EndpointRequest = {
-  id: string;
-  method: HttpMethod;
-  url: string;
-  createdAt: string;
-};
-
-const dummyRequests: EndpointRequest[] = [
-  {
-    id: "1",
-    method: "POST",
-    url: "/api/webhook/payment",
-    createdAt: "2026-11-30T15:42:00",
-  },
-  {
-    id: "2",
-    method: "GET",
-    url: "/api/webhook/payment",
-    createdAt: "2026-11-30T15:38:00",
-  },
-  {
-    id: "3",
-    method: "PUT",
-    url: "/api/webhook/payment",
-    createdAt: "2026-11-30T15:21:00",
-  },
-  {
-    id: "4",
-    method: "DELETE",
-    url: "/api/webhook/payment",
-    createdAt: "2026-11-30T14:54:00",
-  },
-  {
-    id: "5",
-    method: "PATCH",
-    url: "/api/webhook/payment",
-    createdAt: "2026-11-30T14:30:00",
-  },
-  {
-    id: "6",
-    method: "POST",
-    url: "/api/webhook/orders",
-    createdAt: "2026-11-30T13:15:00",
-  },
-  {
-    id: "7",
-    method: "GET",
-    url: "/api/webhook/orders",
-    createdAt: "2026-11-30T12:40:00",
-  },
-  {
-    id: "8",
-    method: "OPTIONS",
-    url: "/api/webhook/payment",
-    createdAt: "2026-11-30T11:20:00",
-  },
-];
+import { CallsEndpointListI, HttpMethod } from "@/types/ApiCall";
 
 const methodStyles: Record<HttpMethod, string> = {
   GET: "border-(--info) bg-(--info-soft) text-(--info)",
@@ -93,15 +27,15 @@ function formatDate(date: string) {
 }
 
 type EndpointRequestsProps = {
-  onSelectRequest?: (request: EndpointRequest) => void;
   selectedRequestId?: string;
   selectedProjectId?: string;
+  apiCalls?: CallsEndpointListI[]
 };
 
 export default function EndpointRequests({
-  onSelectRequest,
   selectedRequestId,
   selectedProjectId,
+  apiCalls = []
 }: EndpointRequestsProps) {
 
   return (
@@ -130,22 +64,22 @@ export default function EndpointRequests({
         </div>
 
         <span className="rounded-lg border-2 border-primary bg-primary-soft px-2.5 py-1.5 text-xs font-black text-primary">
-          {dummyRequests.length}
+          {apiCalls.length}
         </span>
       </div>
       {selectedProjectId === "" && <EmptyProjectAlert/>}
       {/* Request list */}
       {selectedProjectId !== "" && (
         <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
-          {dummyRequests.length > 0 ? (
-            dummyRequests.map((request) => {
-              const selected = selectedRequestId === request.id;
+          {apiCalls.length > 0 ? (
+            apiCalls.map((request) => {
+              const selected = selectedRequestId === request._id;
 
               return (
                 <button
-                  key={request.id}
+                  key={request._id}
                   type="button"
-                  onClick={() => onSelectRequest?.(request)}
+                  onClick={() =>{}}
                   className={`group w-full rounded-xl border-2 p-3 text-left transition-all duration-150
                   ${
                     selected
@@ -174,9 +108,9 @@ export default function EndpointRequests({
                   {/* URL */}
                   <p
                     className="mt-3 truncate text-xs font-bold text-foreground"
-                    title={request.url}
+                    title={request.path}
                   >
-                    {request.url}
+                    {request.path}
                   </p>
 
                   {/* Date */}

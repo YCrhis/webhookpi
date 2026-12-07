@@ -135,7 +135,7 @@ export async function GET(req: Request, { params }: RouteContext) {
     
     const listR = await CallsEndpoint.find({
       idProjectEndpoint: endpoint._id,
-    }).sort({ createdAt: -1 });
+    }).sort({ createdAt: -1 }).select("path createdAt method idProjectEndpoint");
 
     return NextResponse.json({
       message: "Calls retrieved successfully",
