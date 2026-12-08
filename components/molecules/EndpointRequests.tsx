@@ -29,12 +29,14 @@ function formatDate(date: string) {
 type EndpointRequestsProps = {
   selectedRequestId?: string;
   selectedProjectId?: string;
-  apiCalls?: CallsEndpointListI[]
+  apiCalls?: CallsEndpointListI[];
+  loadApiDetail: (id:string, web:string)=> void;
 };
 
 export default function EndpointRequests({
   selectedRequestId,
   selectedProjectId,
+  loadApiDetail,
   apiCalls = []
 }: EndpointRequestsProps) {
 
@@ -79,7 +81,7 @@ export default function EndpointRequests({
                 <button
                   key={request._id}
                   type="button"
-                  onClick={() =>{}}
+                  onClick={() =>loadApiDetail(request?.idProjectEndpoint, request?._id)}
                   className={`group w-full rounded-xl border-2 p-3 text-left transition-all duration-150
                   ${
                     selected
