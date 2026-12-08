@@ -12,6 +12,35 @@ import {
   Webhook,
 } from "lucide-react";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Webhook Inspector - Test, Debug and Inspect Webhooks",
+  description:
+    "Simplify webhook development. Create custom webhook endpoints, receive HTTP requests, and inspect headers, payloads, and responses in real time.",
+
+  keywords: [
+    "webhook inspector",
+    "webhook testing",
+    "webhook debugging",
+    "webhook listener",
+    "HTTP request inspector",
+    "API testing tool",
+  ],
+
+  openGraph: {
+    title: "Webhook Inspector - Test and Debug Webhooks",
+    description:
+      "Create webhook endpoints and inspect incoming HTTP requests in real time. Simplify your API integration and debugging workflow.",
+    type: "website",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
 const features = [
   {
     icon: Zap,

@@ -47,6 +47,8 @@ function handleUnauthenticated(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!login|register|api/auth|api/webhooks|_next/static|_next/image|favicon.ico).*)",
+    "/dashboard/:path*",
+    "/weebhook/:path*",
+    "/api/endpoint/:path*",
   ],
 };
