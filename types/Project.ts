@@ -3,6 +3,7 @@ export interface ProjectRegister{
     idUser: string;
     isActive: boolean;
     webhookSecret?: string;
+    provider: "github"| "stripe"| "shopify"| "custom"
 }
 
 export interface ProjectI {

@@ -80,9 +80,9 @@ export default function Home() {
     <main className="min-h-screen overflow-hidden bg-[#0b090b] text-[#f5f2f5]">
 
       {/* Background decoration */}
-      <div className="pointer-events-none fixed inset-0 -z-0">
+      <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#f28b36]/[0.07] blur-[120px]" />
-        <div className="absolute right-0 top-[35%] h-80 w-80 rounded-full bg-orange-500/[0.04] blur-[120px]" />
+        <div className="absolute right-0 top-[35%] h-80 w-80 rounded-full bg-orange-500/4 blur-[120px]" />
       </div>
 
       {/* Navbar */}
@@ -395,7 +395,7 @@ export default function Home() {
 
       {/* Pet / CTA */}
       <section className="relative z-10 px-6 pb-20 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 overflow-hidden rounded-3xl border border-[#f28b36]/20 bg-gradient-to-br from-[#211810] via-[#171216] to-[#121013] p-8 sm:p-12 lg:flex-row">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-8 overflow-hidden rounded-3xl border border-[#f28b36]/20 bg-linear-to-br from-[#211810] via-[#171216] to-[#121013] p-8 sm:p-12 lg:flex-row">
 
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             {/* Temporary pet mascot */}

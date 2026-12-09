@@ -25,6 +25,11 @@ const ProjectEndpointSchema = new mongoose.Schema(
       required: [true, "The id is required"],
       unique: true,
     },
+    provider: {
+      type: String,
+      enum: ["github", "stripe", "shopify", "custom"],
+      default: "custom",
+    },
     webhookSecret: {
       type: String,
       required: [true, "The webhook secret is required"],

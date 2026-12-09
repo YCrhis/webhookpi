@@ -23,7 +23,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { idUser, isActive, name } = body;
+    const { idUser, isActive, name, provider } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
@@ -57,6 +57,7 @@ export async function POST(req: Request) {
       isActive,
       endpointId: randomID,
       webhookSecret,
+      provider
     });
 
     return NextResponse.json(

@@ -10,13 +10,18 @@ import { PostCall } from "@/helpers/PostCall";
 import { onChangeHandler } from "@/helpers/handlers";
 import UIInput from "@/components/UI/UIInput";
 import { randomBytes } from "crypto";
+import UISelect from "@/components/UI/UISelect";
+
+const projects = [
+  { label: "Github", value: "1" },
+  { label: "Custom", value: "2" },
+];
 
 export default function DashboardPage() {
   const router = useRouter();
   const { _id } = useUserStore((state) => state);
 
-  console.log(_id)
-
+  const [project, setProject] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -24,6 +29,7 @@ export default function DashboardPage() {
     idUser: _id,
     isActive: true,
     name: "",
+    provider: "custom",
   });
 
   async function handleCreateEndpoint() {
@@ -37,7 +43,8 @@ export default function DashboardPage() {
         name: form.name,
         idUser: _id,
         isActive: form.isActive,
-        webhookSecret: webhookSecret
+        webhookSecret: webhookSecret,
+        provider: form.provider,
       };
 
       const response = await PostCall({
@@ -123,7 +130,8 @@ export default function DashboardPage() {
                   setShowCreateForm(true);
                   setError("");
                 }}
-                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border-2 border-primary bg-primary px-7 text-sm font-black text-primary-foreground shadow-[4px_4px_0_var(--primary-soft)] transition-all hover:-translate-y-0.5  hover:bg-primary-hover active:translate-y-0 active:shadow-none">
+                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl border-2 border-primary bg-primary px-7 text-sm font-black text-primary-foreground shadow-[4px_4px_0_var(--primary-soft)] transition-all hover:-translate-y-0.5  hover:bg-primary-hover active:translate-y-0 active:shadow-none"
+              >
                 <Webhook size={20} />
                 Create my first endpoint
                 <ArrowRight
@@ -139,21 +147,15 @@ export default function DashboardPage() {
                 }}
                 className="w-full max-w-md animate-in fade-in slide-in-from-bottom-2 duration-300"
               >
-                <div
-                  className="rounded-2xl border-2 border-border-strong bg-surface p-5 shadow-[4px_4px_0_var(--primary-soft)]"
-                >
+                <div className="rounded-2xl border-2 border-border-strong bg-surface p-5 shadow-[4px_4px_0_var(--primary-soft)]">
                   {/* Form header */}
                   <div className="mb-4 flex items-center gap-3">
-                    <div
-                      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-primary-soft text-primary"
-                    >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-primary-soft text-primary">
                       <Webhook size={20} />
                     </div>
 
                     <div className="text-left">
-                      <h2
-                        className="text-sm font-black text-foreground"
-                      >
+                      <h2 className="text-sm font-black text-foreground">
                         Create your endpoint
                       </h2>
 
@@ -177,10 +179,17 @@ export default function DashboardPage() {
                     disabled={loading}
                   />
 
+                  <UISelect
+                    label="Select project"
+                    placeholder="Choose a project"
+                    options={projects}
+                    value={project}
+                    onChange={setProject}
+                    helperText="Choose a project to view its webhook requests."
+                  />
+
                   {error && (
-                    <p
-                      className="mt-2 text-left text-xs font-medium text-error"
-                    >
+                    <p className="mt-2 text-left text-xs font-medium text-error">
                       {error}
                     </p>
                   )}
@@ -192,7 +201,7 @@ export default function DashboardPage() {
                       disabled={loading}
                       onClick={() => {
                         setShowCreateForm(false);
-                        setForm((prev)=>({...prev, name: ""}));
+                        setForm((prev) => ({ ...prev, name: "" }));
                         setError("");
                       }}
                       className="h-11 flex-1 rounded-xl border-2 border-border bg-surface-elevated text-xs font-bold text-muted transition-colors hover:border-border-strong hover:text-foreground disabled:opacity-60"
