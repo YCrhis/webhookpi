@@ -49,8 +49,6 @@ export default function ProjectSidebar({
     }
   };
 
-  console.log(projects, " p ");
-
   return (
     <aside
       className={`flex h-[calc(100vh-32px)] shrink-0 flex-col rounded-2xl border-2 border-border bg-surface transition-all duration-300
