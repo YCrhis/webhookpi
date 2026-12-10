@@ -2,119 +2,139 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Check,
-  Copy,
-  Eye,
-  EyeOff,
-  KeyRound,
-  ShieldAlert,
-} from "lucide-react";
+import { Eye, EyeOff, Copy, Check, KeyRound } from "lucide-react";
+
+export type SecretItem = {
+  name: string;
+  value: string;
+};
 
 type UISecretKeyProps = {
-  secret: string;
+  secret?: string;
+  restHeaders?: SecretItem[];
   label?: string;
   className?: string;
 };
 
 export default function UISecretKey({
   secret,
-  label = "Your secret key",
+  restHeaders = [],
+  label = "Webhook secret",
   className = "",
 }: UISecretKeyProps) {
-  const [isVisible, setIsVisible] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [visibleItems, setVisibleItems] = useState<Record<string, boolean>>({});
+  const [copiedItem, setCopiedItem] = useState<string | null>(null);
 
-  const handleCopy = async () => {
+  const toggleVisibility = (id: string) => {
+    setVisibleItems((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const copyValue = async (value: string, id: string) => {
     try {
-      await navigator.clipboard.writeText(secret);
-      setCopied(true);
+      await navigator.clipboard.writeText(value);
+      setCopiedItem(id);
 
-      window.setTimeout(() => {
-        setCopied(false);
+      setTimeout(() => {
+        setCopiedItem((current) => current === id ? null : current);
       }, 2000);
-    } catch {
-      setCopied(false);
+    } catch (error) {
+      console.error("Could not copy value:", error);
     }
   };
 
+  const renderSecretItem = (
+    id: string,
+    name: string,
+    value: string,
+    title?: string
+  ) => {
+    const isVisible = !!visibleItems[id];
+    const isCopied = copiedItem === id;
+
+    return (
+      <div
+        key={id}
+        className="flex text-left items-center gap-3 rounded-xl border border-border bg-background p-3"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="mb-1 text-xs font-semibold text-muted">
+            {name}
+          </p>
+
+          <p className="break-all font-mono text-sm text-foreground">
+            {isVisible ? value : "•".repeat(Math.min(value.length, 32))}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => toggleVisibility(id)}
+            title={isVisible ? "Hide value" : "Show value"}
+            className="rounded-lg p-2 text-muted transition hover:bg-surface-hover hover:text-foreground"
+          >
+            {isVisible ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => copyValue(value, id)}
+            title="Copy value"
+            className="rounded-lg p-2 text-muted transition hover:bg-surface-hover hover:text-primary"
+          >
+            {isCopied ? (
+              <Check size={16} className="text-success" />
+            ) : (
+              <Copy size={16} />
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div
-      className={`w-full text-left rounded-2xl border border-border bg-surface p-4 ${className}`}
+    <section
+      className={`rounded-2xl border-2 border-border w-full bg-surface p-5 ${className}`}
     >
-      {/* Header */}
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary bg-primary-soft">
-          <KeyRound size={18} className="text-primary" />
+        <div className="rounded-xl bg-primary-soft p-2.5 text-primary">
+          <KeyRound size={19} />
         </div>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="font-semibold text-foreground">
             {label}
           </h3>
-          <p className="text-[11px] text-muted">
-            Your private webhook authentication key
+          <p className="text-xs text-muted">
+            Keep your credentials private and secure.
           </p>
         </div>
       </div>
 
-      {/* Secret value */}
-      <div className="flex min-w-0 items-center gap-2 rounded-xl border border-border-strong bg-background p-2">
-        <code className="min-w-0 flex-1 truncate px-2 font-mono text-xs text-foreground">
-          {isVisible ? secret : "•".repeat(Math.min(secret.length, 32))}
-        </code>
+      <div className="flex flex-col gap-3">
+        {secret !== undefined &&
+          renderSecretItem("secret", "Secret key", secret)}
 
-        <button
-          type="button"
-          onClick={() => setIsVisible((prev) => !prev)}
-          title={isVisible ? "Hide secret key" : "Show secret key"}
-          aria-label={isVisible ? "Hide secret key" : "Show secret key"}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition hover:bg-surface-hover hover:text-primary"
-        >
-          {isVisible ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleCopy}
-          disabled={!secret}
-          title="Copy secret key"
-          className={`
-            flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg px-3
-            text-xs font-semibold transition
-            ${
-              copied
-                ? "bg-success-soft text-success"
-                : "bg-primary text-primary-foreground hover:bg-primary-hover"
-            }
-            disabled:cursor-not-allowed disabled:opacity-50
-          `}
-        >
-          {copied ? <Check size={15} /> : <Copy size={15} />}
-          <span>{copied ? "Copied!" : "Copy"}</span>
-        </button>
+        {restHeaders.map((header, index) =>
+          renderSecretItem(
+            `header-${index}`,
+            header.name,
+            header.value
+          )
+        )}
       </div>
 
-      {/* Security message */}
-      <div className="mt-4 flex gap-3 rounded-xl border border-warning bg-warning-soft p-3">
-        <ShieldAlert
-          size={17}
-          className="mt-0.5 shrink-0 text-warning"
-        />
-
-        <div>
-          <p className="text-xs font-bold text-warning">
-            This is your secret key
-          </p>
-
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Keep this key private and never share it with anyone.
-            It is used to verify the authenticity of incoming webhook
-            requests. Anyone with access to this key may be able to
-            impersonate your webhook sender.
-          </p>
-        </div>
+      <div className="mt-4 flex gap-2 rounded-xl border border-(--warning)/20 bg-warning-soft p-3">
+        <span className="text-warning">⚠</span>
+        <p className="text-xs leading-relaxed text-muted">
+          These values may contain sensitive information. Keep them private
+          and only share them with trusted services.
+        </p>
       </div>
-    </div>
+    </section>
   );
 }

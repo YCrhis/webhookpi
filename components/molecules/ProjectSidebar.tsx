@@ -1,16 +1,17 @@
-
 "use client";
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Folder } from "lucide-react";
 import { ProjectI } from "@/types/Project";
+import { GenericList } from "@/types/Generic";
 
 type ProjectSidebarProps = {
   projects: ProjectI[];
   selectedProjectId: string | null;
   loadApiCalls: (projectId: string) => void;
-  setSelectedProjectId: (id:string)=> void;
-  setSelectedSecret: (secret:string)=>void;
+  setSelectedProjectId: (id: string) => void;
+  setSelectedSecret: (secret: string) => void;
+  setExtraSecrets: React.Dispatch<React.SetStateAction<GenericList[]>>;
 };
 
 export default function ProjectSidebar({
@@ -18,15 +19,37 @@ export default function ProjectSidebar({
   selectedProjectId,
   loadApiCalls,
   setSelectedProjectId,
-  setSelectedSecret
+  setSelectedSecret,
+  setExtraSecrets,
 }: ProjectSidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const selectProject = ({endpointId, _id}: {endpointId: string, _id: string}) => {
+  const selectProject = ({
+    endpointId,
+    _id,
+    webhookSecret,
+    provider,
+  }: {
+    endpointId: string;
+    _id: string;
+    webhookSecret: string;
+    provider: string;
+  }) => {
+    setExtraSecrets([]);
     setSelectedProjectId(_id);
     loadApiCalls(_id);
     setSelectedSecret(endpointId);
+    if (provider === "custom") {
+      setExtraSecrets([
+        {
+          name: "Webhook Secret",
+          value: webhookSecret,
+        },
+      ]);
+    }
   };
+
+  console.log(projects, " p ");
 
   return (
     <aside
@@ -38,12 +61,8 @@ export default function ProjectSidebar({
       <div className="flex h-17 items-center justify-between border-b border-border px-3">
         {isExpanded && (
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-foreground">
-              Projects
-            </h2>
-            <p className="text-[11px] text-muted">
-              Select a workspace
-            </p>
+            <h2 className="text-sm font-bold text-foreground">Projects</h2>
+            <p className="text-[11px] text-muted">Select a workspace</p>
           </div>
         )}
 
@@ -54,11 +73,7 @@ export default function ProjectSidebar({
           title={isExpanded ? "Collapse projects" : "Expand projects"}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary"
         >
-          {isExpanded ? (
-            <ChevronLeft size={17} />
-          ) : (
-            <ChevronRight size={17} />
-          )}
+          {isExpanded ? <ChevronLeft size={17} /> : <ChevronRight size={17} />}
         </button>
       </div>
 
@@ -71,7 +86,14 @@ export default function ProjectSidebar({
             <button
               key={project.endpointId}
               type="button"
-              onClick={() => selectProject({_id: project._id, endpointId: project.endpointId})}
+              onClick={() =>
+                selectProject({
+                  _id: project._id,
+                  endpointId: project.endpointId,
+                  webhookSecret: project.webhookSecret,
+                  provider: project.provider,
+                })
+              }
               title={!isExpanded ? project.name : undefined}
               className={`group flex min-h-11 items-center gap-3 rounded-xl border px-2.5 py-2 text-left transition-all
                 ${
@@ -125,9 +147,7 @@ export default function ProjectSidebar({
           `}
         >
           <Folder size={16} />
-          {isExpanded && (
-            <span className="text-[11px]">Your workspaces</span>
-          )}
+          {isExpanded && <span className="text-[11px]">Your workspaces</span>}
         </div>
       </div>
     </aside>

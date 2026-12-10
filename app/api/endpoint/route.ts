@@ -85,7 +85,7 @@ export async function GET() {
     const token = cookieStore.get("auth_token")?.value;
     const payload = await verifyToken(token!);
     
-    const existProjects = await  ProjectEndpoint.find({idUser: payload?.userId})
+    const existProjects = await  ProjectEndpoint.find({idUser: payload?.userId}).select("+webhookSecret")
 
     if (!token) {
         return NextResponse.json(

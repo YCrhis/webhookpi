@@ -6,15 +6,18 @@ import ProjectSidebar from "@/components/molecules/ProjectSidebar";
 import RequestInspector from "@/components/molecules/RequestInspector";
 import { GetCall } from "@/helpers/GetCall";
 import { ApiCallI, CallsEndpointListI } from "@/types/ApiCall";
+import { GenericList } from "@/types/Generic";
 import { ProjectI } from "@/types/Project";
 import { useEffect, useState } from "react";
 
 export default function EndpointPage() {
+
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const [projecs, setProjecs] = useState<ProjectI[]>([]);
   const [apiCalls, setApiCalls] = useState<CallsEndpointListI[]>([]);
   const [selectCall, setSelectCall] = useState<ApiCallI | null>(null);
   const [selectedSecret, setSelectedSecret] = useState("")
+  const [extraSecrets, setExtraSecrets] = useState<GenericList[]>([]);
 
   const loadProjects = async () => {
     const data = await GetCall({ url: "/endpoint", auth: true });
@@ -46,6 +49,7 @@ export default function EndpointPage() {
         loadApiCalls={loadApiCalls}
         setSelectedSecret={setSelectedSecret}
         setSelectedProjectId={setSelectedProjectId}
+        setExtraSecrets={setExtraSecrets}
       />
       {/* Left panel */}
       <EndpointRequests
@@ -57,7 +61,7 @@ export default function EndpointPage() {
       <main className="min-w-0 flex-1 rounded-2xl border-2 border-border bg-surface p-6">
         <div className="flex h-full min-h-100 flex-col items-center justify-center text-center">
           {selectedSecret !== "" ? (
-            <UISecretKey secret={selectedSecret} />
+            <UISecretKey secret={selectedSecret} restHeaders={extraSecrets}/>
           ) : (
             <>
               <p className="text-lg font-black text-foreground">

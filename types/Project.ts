@@ -15,5 +15,7 @@ export interface ProjectI {
   endpointId: string;
   createdAt: string;
   updatedAt: string;
+  webhookSecret: string;
+  provider: string;
   __v: number;
 }
