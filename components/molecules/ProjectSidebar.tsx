@@ -10,19 +10,22 @@ type ProjectSidebarProps = {
   selectedProjectId: string | null;
   loadApiCalls: (projectId: string) => void;
   setSelectedProjectId: (id:string)=> void;
+  setSelectedSecret: (secret:string)=>void;
 };
 
 export default function ProjectSidebar({
   projects,
   selectedProjectId,
   loadApiCalls,
-  setSelectedProjectId
+  setSelectedProjectId,
+  setSelectedSecret
 }: ProjectSidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const selectProject = ({endpointId, _id}: {endpointId: string, _id: string}) => {
-    setSelectedProjectId(_id)
-    loadApiCalls(_id)
+    setSelectedProjectId(_id);
+    loadApiCalls(_id);
+    setSelectedSecret(endpointId);
   };
 
   return (

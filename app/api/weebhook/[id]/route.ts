@@ -1,11 +1,11 @@
 import connectDB from "@/lib/mongodb";
 import Project from "@/models/Project";
 import { NextRequest, NextResponse } from "next/server";
-import { createHmac, timingSafeEqual } from "crypto";
 import { CallsEndpoint } from "@/models/CallsEndpoint";
 import ProjectEndpoint from "@/models/Project";
 import { verifyToken } from "@/lib/auth";
 import { cookies } from "next/headers";
+import { CustomProvider, GithubProvider } from "@/helpers/webhookProviders";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -31,56 +31,34 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
         { status: 404 },
       );
     }
-
+    // 2. Read the raw body
     const rawBody = await req.text();
+    // 3. Validate and process with GitHub
 
-    const signature = req.headers.get("x-hub-signature-256");
+    let result: any;
 
-    if (!signature) {
-      return NextResponse.json(
-        { message: "GitHub signature header is missing" },
-        { status: 401 },
-      );
+    switch (endpoint.provider) {
+      case "custom":
+        result = CustomProvider(req, endpoint, rawBody);
+        break;
+      case "github":
+        result = GithubProvider(req, endpoint, rawBody);
+        break;
+      default:
+        console.log("Not allowed");
     }
 
-    const expectedSignature =
-      "sha256=" +
-      createHmac("sha256", endpoint.webhookSecret)
-        .update(rawBody)
-        .digest("hex");
-
-    const received = Buffer.from(signature, "utf8");
-    const expected = Buffer.from(expectedSignature, "utf8");
-
-    const isValid =
-      received.length === expected.length &&
-      timingSafeEqual(received, expected);
-
-    if (!isValid) {
-      return NextResponse.json(
-        { message: "Invalid signature" },
-        { status: 401 },
-      );
+     console.log(result, " result");
+    if (!result.success) {
+      return result.response;
     }
 
-    // 4. Parse the body
-    let body: unknown = rawBody;
+   
 
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      // Keep the original body if it isn't JSON
-    }
+    const { headers, query, body, contentType, event, deliveryId } =
+      result.data;
 
-    // 5. Extract headers and query parameters
-    const headers = Object.fromEntries(req.headers.entries());
-
-    // Avoid storing the signature itself
-    delete headers["x-hub-signature-256"];
-
-    const query = Object.fromEntries(req.nextUrl.searchParams.entries());
-
-    // 6. Save the request
+    // 4. Save the request
     const newCall = await CallsEndpoint.create({
       idUser: endpoint.idUser,
       idProjectEndpoint: endpoint._id,
@@ -88,13 +66,15 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       path: req.nextUrl.pathname,
       headers,
       query,
-      contentType: req.headers.get("content-type") || "",
+      contentType,
       body,
+      event,
+      deliveryId,
       responseStatus: 200,
       responseTime: Date.now() - startTime,
     });
 
-    // 7. Return success to GitHub
+    // 5. Return success
     return NextResponse.json({
       message: "Webhook received successfully",
       id: newCall._id,
@@ -132,10 +112,12 @@ export async function GET(req: Request, { params }: RouteContext) {
         { status: 404 },
       );
     }
-    
+
     const listR = await CallsEndpoint.find({
       idProjectEndpoint: endpoint._id,
-    }).sort({ createdAt: -1 }).select("path createdAt method idProjectEndpoint");
+    })
+      .sort({ createdAt: -1 })
+      .select("path createdAt method idProjectEndpoint");
 
     return NextResponse.json({
       message: "Calls retrieved successfully",
