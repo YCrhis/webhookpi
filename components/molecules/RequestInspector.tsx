@@ -13,6 +13,7 @@ import { JsonViewer } from "./JsonViewer";
 import { HeadersTab } from "./HeadersTab";
 import { OverviewTab } from "./OverviewTab";
 import { formatDate } from "@/helpers/formatDate";
+import UISecretKey from "../atoms/UISecretKey";
 
 type RequestInspectorProps = {
   request: ApiCallI | null;

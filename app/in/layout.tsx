@@ -14,11 +14,11 @@ export default function DashboardLayout({
   const router = useRouter();
   const {_id} = useUserStore(state => state);
 
-  useEffect(()=>{
+  /* useEffect(()=>{
     if(_id === ""){
       router.replace("/login");
     }
-  },[_id])
+  },[_id]) */
 
 
   return (

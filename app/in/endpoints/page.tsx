@@ -1,10 +1,10 @@
 "use client";
 
+import UISecretKey from "@/components/atoms/UISecretKey";
 import EndpointRequests from "@/components/molecules/EndpointRequests";
 import ProjectSidebar from "@/components/molecules/ProjectSidebar";
 import RequestInspector from "@/components/molecules/RequestInspector";
 import { GetCall } from "@/helpers/GetCall";
-import { PostCall } from "@/helpers/PostCall";
 import { ApiCallI, CallsEndpointListI } from "@/types/ApiCall";
 import { ProjectI } from "@/types/Project";
 import { useEffect, useState } from "react";
@@ -23,15 +23,15 @@ export default function EndpointPage() {
   const loadApiCalls = async (project: string) => {
     const data = await GetCall({ url: "/weebhook/" + project });
     setApiCalls(data?.data);
+    setSelectCall(null);
   };
 
   const loadApiDetail = async (idProject: string, idWebHook: string) => {
-    const data = await GetCall({ url: `/weebhook/detail/${idProject}/${idWebHook}` });
+    const data = await GetCall({
+      url: `/weebhook/detail/${idProject}/${idWebHook}`,
+    });
     setSelectCall(data.data[0]);
-    console.log(data);
   };
-
-  console.log(selectCall, ' selectCall')
 
   useEffect(() => {
     loadProjects();
@@ -51,23 +51,23 @@ export default function EndpointPage() {
         apiCalls={apiCalls}
         loadApiDetail={loadApiDetail}
       />
-
       {/* Right panel - Request inspector */}
       <main className="min-w-0 flex-1 rounded-2xl border-2 border-border bg-surface p-6">
         <div className="flex h-full min-h-100 flex-col items-center justify-center text-center">
-          {selectCall !== null && (
-            <RequestInspector request={selectCall} />
-          )}
-          <p
-            className="text-lg font-black
-            text-foreground"
-          >
-            Select a request
-          </p>
+          {selectedProjectId !== "" ? (
+            <UISecretKey secret={selectedProjectId} />
+          ) : (
+            <>
+              <p className="text-lg font-black text-foreground">
+                Select a request
+              </p>
 
-          <p className="mt-2 text-sm text-muted">
-            Choose a request from the list to inspect its details.
-          </p>
+              <p className="mt-2 text-sm text-muted">
+                Choose a request from the list to inspect its details.
+              </p>
+            </>
+          )}
+          {selectCall !== null && <RequestInspector request={selectCall} />}
         </div>
       </main>
     </div>
